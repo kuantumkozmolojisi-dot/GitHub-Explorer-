@@ -40,8 +40,6 @@ export function RepositoryAnalysis({ owner, repo }: { owner: string; repo: strin
   useEffect(() => {
     const controller = new AbortController();
     async function load() {
-      setLoading(true);
-      setError("");
       try {
         const url = "/api/github/repositories/" + encodeURIComponent(owner) + "/" + encodeURIComponent(repo) + "/analysis";
         const response = await fetch(url, { cache: "no-store", signal: controller.signal });
