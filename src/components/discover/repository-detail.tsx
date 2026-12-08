@@ -63,11 +63,10 @@ export function RepositoryDetail({ owner, repo }: { owner: string; repo: string 
   useEffect(() => {
     const controller = new AbortController();
     async function load() {
-      setLoading(true);
-      setError("");
       try {
-        const response = await fetch(`/api/github/repositories/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}`, { cache: "no-store", signal: controller.signal });
-        const payload = (await response.json()) as RepositoryDetailPayload;
+        const url = "/api/github/repositories/" + encodeURIComponent(owner) + "/" + encodeURIComponent(repo);
+        const response = await fetch(url, { cache: "no-store", signal: controller.signal });
+        const payload = await response.json() as RepositoryDetailPayload;
         if (!response.ok) throw new Error(payload.error || "Depo verileri alınamadı.");
         setData(payload);
       } catch (caught) {
@@ -81,7 +80,10 @@ export function RepositoryDetail({ owner, repo }: { owner: string; repo: string 
     return () => controller.abort();
   }, [owner, repo]);
 
-  const languageEntries = useMemo(() => Object.entries(data?.languages ?? {}).sort((a, b) => b[1] - a[1]), [data?.languages]);
+  const languageEntries = useMemo(
+    () => Object.entries(data?.languages ?? {}).sort((a, b) => b[1] - a[1]),
+    [data?.languages]
+  );
   const languageTotal = languageEntries.reduce((total, [, bytes]) => total + bytes, 0);
   const repository = data?.repository;
 
@@ -92,7 +94,10 @@ export function RepositoryDetail({ owner, repo }: { owner: string; repo: string 
     <div className="detail-page">
       <Link href="/discover" className="back-link">← Depo keşfine dön</Link>
       <section className="detail-hero">
-        <div className="detail-owner"><Image src={repository.owner.avatar_url} alt="" width={42} height={42} unoptimized /><div><span>GITHUB REPOSITORY</span><strong>{repository.full_name}</strong></div></div>
+        <div className="detail-owner">
+          <Image src={repository.owner.avatar_url} alt="" width={42} height={42} unoptimized />
+          <div><span>GITHUB REPOSITORY</span><strong>{repository.full_name}</strong></div>
+        </div>
         <p>{repository.description || "Bu depo için açıklama girilmemiş."}</p>
         <div className="detail-hero-bottom">
           <div className="detail-tags">
@@ -100,7 +105,10 @@ export function RepositoryDetail({ owner, repo }: { owner: string; repo: string 
             <span>{repository.default_branch}</span>
             {repository.archived ? <span className="archived-tag">Arşivlendi</span> : null}
           </div>
-          <div className="detail-actions"><SaveRepositoryButton repository={repository} /><a className="repo-open-link" href={repository.html_url} target="_blank" rel="noreferrer">GitHub'da aç ↗</a></div>
+          <div className="detail-actions">
+            <SaveRepositoryButton repository={repository} />
+            <a className="repo-open-link" href={repository.html_url} target="_blank" rel="noreferrer">GitHub&apos;da aç ↗</a>
+          </div>
         </div>
       </section>
 
@@ -117,7 +125,10 @@ export function RepositoryDetail({ owner, repo }: { owner: string; repo: string 
 
       <section className="detail-grid">
         <div className="detail-main-card">
-          <div className="detail-tabs"><button className={tab === "overview" ? "selected" : ""} onClick={() => setTab("overview")}>Genel bakış</button><button className={tab === "readme" ? "selected" : ""} onClick={() => setTab("readme")}>README kaynağı</button></div>
+          <div className="detail-tabs">
+            <button className={tab === "overview" ? "selected" : ""} onClick={() => setTab("overview")}>Genel bakış</button>
+            <button className={tab === "readme" ? "selected" : ""} onClick={() => setTab("readme")}>README kaynağı</button>
+          </div>
           {tab === "overview" ? (
             <div className="detail-overview">
               <div className="detail-section-title">PROJE BİLGİLERİ</div>
@@ -133,7 +144,7 @@ export function RepositoryDetail({ owner, repo }: { owner: string; repo: string 
               <div className="graphql-summary">
                 <div><strong>{compact(data.graphQL?.issues.totalCount ?? repository.open_issues_count)}</strong><span>Açık issue</span></div>
                 <div><strong>{compact(data.graphQL?.pullRequests.totalCount ?? 0)}</strong><span>Açık pull request</span></div>
-                <div><strong>{data.graphQL?.diskUsage ? `${compact(data.graphQL.diskUsage)} KB` : "—"}</strong><span>GitHub disk kullanımı</span></div>
+                <div><strong>{data.graphQL?.diskUsage ? compact(data.graphQL.diskUsage) + " KB" : "—"}</strong><span>GitHub disk kullanımı</span></div>
                 <div><strong>{data.graphQL?.defaultBranchRef?.target.history.nodes[0]?.committedDate ? dateLabel(data.graphQL.defaultBranchRef.target.history.nodes[0].committedDate) : "—"}</strong><span>Son commit</span></div>
               </div>
             </div>
@@ -148,8 +159,16 @@ export function RepositoryDetail({ owner, repo }: { owner: string; repo: string 
           <div className="detail-section-title">PROGRAMLAMA DİLLERİ</div>
           {languageEntries.length ? (
             <>
-              <div className="language-bar">{languageEntries.slice(0, 6).map(([language, bytes]) => <span key={language} style={{ width: `${(bytes / languageTotal) * 100}%` }} title={`${language}: ${((bytes / languageTotal) * 100).toFixed(1)}%`} />)}</div>
-              <div className="language-list">{languageEntries.slice(0, 8).map(([language, bytes], index) => <div key={language}><span><i className={`language-dot tone-${index % 5}`} />{language}</span><strong>{((bytes / languageTotal) * 100).toFixed(1)}%</strong></div>)}</div>
+              <div className="language-bar">
+                {languageEntries.slice(0, 6).map(([language, bytes]) => (
+                  <span key={language} style={{ width: ((bytes / languageTotal) * 100) + "%" }} title={language + ": " + ((bytes / languageTotal) * 100).toFixed(1) + "%"} />
+                ))}
+              </div>
+              <div className="language-list">
+                {languageEntries.slice(0, 8).map(([language, bytes], index) => (
+                  <div key={language}><span><i className={"language-dot tone-" + (index % 5)} />{language}</span><strong>{((bytes / languageTotal) * 100).toFixed(1)}%</strong></div>
+                ))}
+              </div>
             </>
           ) : <p className="side-muted">Dil verisi bulunamadı.</p>}
           <div className="side-divider" />
@@ -163,7 +182,7 @@ export function RepositoryDetail({ owner, repo }: { owner: string; repo: string 
           <p className="side-disclaimer">Bu ekran ilk teknik özettir; henüz tam kod kalitesi veya güvenlik denetimi değildir.</p>
         </aside>
       </section>
-      <RepositoryAnalysis owner={owner} repo={repo} />
+      <RepositoryAnalysis key={owner + "/" + repo} owner={owner} repo={repo} />
     </div>
   );
 }
