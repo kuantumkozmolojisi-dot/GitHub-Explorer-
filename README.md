@@ -13,6 +13,10 @@ A personal GitHub repository discovery and technical research workspace. Search 
 - Zod request validation
 - Vercel Preview-first deployment
 
+## Progressive Web App
+
+The app is installable as a PWA on supported browsers. It provides an app manifest, Android-sized icons, and a service worker. Offline mode intentionally serves only a static offline page and versioned static assets; authenticated pages, API responses, and user data are never cached.
+
 ## Local setup
 
 Requires Node.js 22+ and npm 10+.

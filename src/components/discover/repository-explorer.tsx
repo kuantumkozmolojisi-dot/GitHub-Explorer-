@@ -147,7 +147,7 @@ export function RepositoryExplorer() {
         {error ? <div className="error-panel"><span>!</span><div><strong>Arama tamamlanamadı</strong><p>{error}</p></div></div> : null}
 
         {loading ? (
-          <div className="loading-panel"><span className="large-spinner" /><strong>GitHub depoları taranıyor…</strong><span>Sonuçlar kaynak API'den alınıyor.</span></div>
+          <div className="loading-panel"><span className="large-spinner" /><strong>GitHub depoları taranıyor…</strong><span>Sonuçlar kaynak API&apos;den alınıyor.</span></div>
         ) : null}
 
         {!loading && searched && !error && repositories.length === 0 ? (
