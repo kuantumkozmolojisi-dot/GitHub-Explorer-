@@ -14,6 +14,7 @@ type RepositoryDetailPayload = {
     html_url: string;
     description: string | null;
     homepage: string | null;
+    language: string | null;
     stargazers_count: number;
     forks_count: number;
     watchers_count: number;
