@@ -14,7 +14,7 @@ export default function DashboardPage() {
         <div>
           <div className="eyebrow"><span className="eyebrow-line" /> PERSONAL RESEARCH SPACE</div>
           <h1>Merhaba, araştırmacı.</h1>
-          <p>Bugün GitHub'da nelerin üretildiğini keşfetmeye hazır mısın?</p>
+          <p>Bugün GitHub&apos;da nelerin üretildiğini keşfetmeye hazır mısın?</p>
         </div>
         <Link href="/discover" className="primary-button welcome-cta">⌕ <span>Depo keşfet</span></Link>
       </section>
