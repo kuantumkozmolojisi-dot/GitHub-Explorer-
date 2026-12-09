@@ -38,7 +38,7 @@ Legacy private API (not used by public UI)
 
 `public.repo_catalog` is keyed by GitHub repository ID. Search responses are saved in batches of at most 20 rows. Repeated search hits upsert the current public metadata and increment `search_count`; opening a detail page does not increment the search count. The row stores stars, forks, watchers, issue count, topics, license, dates, languages, original README, Turkish README, and the evidence-based technical profile.
 
-The catalogue is globally readable because it contains only public repository data. RLS is enabled and anonymous direct insert/update privileges are revoked. All catalogue mutations call `SECURITY DEFINER` RPC wrappers that validate a server-only writer secret stored in Vercel and compared against a SHA-256 digest in the non-exposed `private.catalog_api_key_parts` table. Never pass that secret to client-side code.
+The catalogue is globally readable because it contains only public repository data. RLS is enabled and anonymous direct insert/update privileges are revoked. All catalogue mutations call `SECURITY DEFINER` RPC wrappers that validate a server-only writer secret stored as a sensitive Vercel environment variable and compared against a SHA-256 digest in the non-exposed `private.catalog_api_key_hash` table. Never pass that secret to client-side code.
 
 ## Request responsibilities
 
