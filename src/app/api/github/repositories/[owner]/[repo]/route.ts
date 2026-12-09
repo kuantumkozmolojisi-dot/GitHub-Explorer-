@@ -39,31 +39,40 @@ export async function GET(_request: NextRequest, context: RouteContext) {
     let catalogSaved = false;
     try {
       const supabase = createPublicSupabaseClient();
-      const { error: upsertError } = await supabase.rpc("catalog_upsert_repositories", {
-        p_repositories: [{
-          github_id: String(repository.id),
-          full_name: repository.full_name,
-          html_url: repository.html_url,
-          description: repository.description,
-          homepage: repository.homepage,
-          primary_language: repository.language,
-          stars: repository.stargazers_count,
-          forks: repository.forks_count,
-          watchers: repository.watchers_count,
-          open_issues: repository.open_issues_count,
-          topics: repository.topics ?? [],
-          license_spdx: repository.license?.spdx_id ?? null,
-          default_branch: repository.default_branch,
-          repo_created_at: repository.created_at,
-          repo_updated_at: repository.updated_at,
-          pushed_at: repository.pushed_at,
-          archived: repository.archived,
-          is_fork: repository.fork,
-          visibility: repository.visibility,
-          repo_size: repository.size
-        }]
-      });
-      if (upsertError) throw upsertError;
+      const { data: existingRepo, error: lookupError } = await supabase
+        .from("repo_catalog")
+        .select("github_id")
+        .eq("full_name", repository.full_name)
+        .maybeSingle();
+      if (lookupError) throw lookupError;
+
+      if (!existingRepo) {
+        const { error: upsertError } = await supabase.rpc("catalog_upsert_repositories", {
+          p_repositories: [{
+            github_id: String(repository.id),
+            full_name: repository.full_name,
+            html_url: repository.html_url,
+            description: repository.description,
+            homepage: repository.homepage,
+            primary_language: repository.language,
+            stars: repository.stargazers_count,
+            forks: repository.forks_count,
+            watchers: repository.watchers_count,
+            open_issues: repository.open_issues_count,
+            topics: repository.topics ?? [],
+            license_spdx: repository.license?.spdx_id ?? null,
+            default_branch: repository.default_branch,
+            repo_created_at: repository.created_at,
+            repo_updated_at: repository.updated_at,
+            pushed_at: repository.pushed_at,
+            archived: repository.archived,
+            is_fork: repository.fork,
+            visibility: repository.visibility,
+            repo_size: repository.size
+          }]
+        });
+        if (upsertError) throw upsertError;
+      }
 
       await supabase.rpc("catalog_update_repo_details", {
         p_full_name: repository.full_name,
