@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { createGitHubClient } from "@/lib/github/octokit";
 import { toGitHubErrorMessage } from "@/lib/github/errors";
 import { repositorySearchSchema } from "@/lib/github/schemas";
-import { createPublicSupabaseClient } from "@/lib/supabase/public-server";
+import { createPublicSupabaseClient, getCatalogWriteSecret } from "@/lib/supabase/public-server";
 
 export const dynamic = "force-dynamic";
 
@@ -43,6 +43,7 @@ export async function GET(request: NextRequest) {
     if (repositories.length > 0) {
       try {
         const supabase = createPublicSupabaseClient();
+        const writeKey = getCatalogWriteSecret();
         const catalogRows = repositories.map((repository) => ({
           github_id: String(repository.id),
           full_name: repository.full_name,
@@ -70,6 +71,7 @@ export async function GET(request: NextRequest) {
         for (let offset = 0; offset < catalogRows.length; offset += 20) {
           const batch = catalogRows.slice(offset, offset + 20);
           const { data: saved, error: saveError } = await supabase.rpc("catalog_upsert_repositories", {
+            p_write_key: writeKey,
             p_repositories: batch
           });
           if (saveError) throw saveError;
