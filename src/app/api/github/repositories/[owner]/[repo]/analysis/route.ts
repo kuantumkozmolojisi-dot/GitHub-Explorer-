@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { createGitHubClient } from "@/lib/github/octokit";
 import { buildRepositoryAnalysis } from "@/lib/github/analysis";
 import { toGitHubErrorMessage } from "@/lib/github/errors";
+import { createPublicSupabaseClient, getCatalogWriteSecret } from "@/lib/supabase/public-server";
 
 export const dynamic = "force-dynamic";
 
@@ -75,7 +76,25 @@ export async function GET(_request: NextRequest, context: RouteContext) {
     analysis.skippedLargeFiles = [...new Set([...analysis.skippedLargeFiles, ...skippedLargeFiles])];
     if (analysis.skippedLargeFiles.length) analysis.completeness = "partial";
 
-    return NextResponse.json(analysis, { headers: { "Cache-Control": "public, s-maxage=900, stale-while-revalidate=3600" } });
+    let catalogSaved = false;
+    try {
+      const supabase = createPublicSupabaseClient();
+      const writeKey = getCatalogWriteSecret();
+      const { error: saveError } = await supabase.rpc("catalog_update_repo_analysis", {
+        p_write_key: writeKey,
+        p_full_name: `${owner}/${repo}`,
+        p_technical_profile: analysis
+      });
+      if (saveError) throw saveError;
+      catalogSaved = true;
+    } catch {
+      // Technical analysis remains available even when catalog persistence is temporarily unavailable.
+    }
+
+    return NextResponse.json(
+      { ...analysis, catalogSaved },
+      { headers: { "Cache-Control": "private, no-store" } }
+    );
   } catch (error) {
     const status = typeof error === "object" && error && "status" in error ? Number(error.status) : undefined;
     return NextResponse.json(

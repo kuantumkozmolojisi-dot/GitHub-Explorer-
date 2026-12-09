@@ -1,3 +1,8 @@
+-- The private user tables below remain owner-only with RLS.
+-- The public shared repository catalogue and its write-protected RPCs are managed
+-- by the ordered migrations in supabase/migrations/. Do not grant anonymous access
+-- to saved_repositories, research_reports, search_history, or github_api_cache.
+
 -- GitHub Explorer data model (reference schema).
 -- Apply only to the dedicated GitHub Explorer Supabase project after reviewing it.
 -- No service_role key is used by the application.

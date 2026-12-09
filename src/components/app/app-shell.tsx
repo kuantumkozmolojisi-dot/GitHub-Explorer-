@@ -7,7 +7,9 @@ import type { ReactNode } from "react";
 const navigation = [
   { href: "/dashboard", label: "Genel Bakış", icon: "◫" },
   { href: "/discover", label: "Depo Keşfet", icon: "⌕" },
-  { href: "/saved", label: "Kaydedilenler", icon: "▣" }
+  { href: "/library", label: "Repo Kataloğu", icon: "▦" },
+  { href: "/saved", label: "Cihaz Arşivi", icon: "▣" },
+  { href: "/settings", label: "Ayarlar", icon: "⚙" }
 ];
 
 export function AppShell({ children }: { children: ReactNode }) {
