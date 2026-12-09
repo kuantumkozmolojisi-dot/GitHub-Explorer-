@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useActionState } from "react";
 import { signInAction, type AuthActionState } from "@/app/auth/actions";
 
@@ -18,7 +19,10 @@ export function LoginForm({ configured }: { configured: boolean }) {
       <button className="primary-button login-submit" type="submit" disabled={!configured || pending}>
         {pending ? "Giriş yapılıyor…" : "Güvenli giriş yap"}<span>→</span>
       </button>
-      {!configured ? <p className="login-setup-note">Önce ayrı Supabase projesi oluşturulmalı ve ortam değişkenleri tanımlanmalı. Kurulum rehberi README dosyasında.</p> : null}
+      <div className="auth-link-row">
+        <Link className="auth-secondary-link" href="/forgot-password">Şifremi unuttum</Link>
+      </div>
+      {!configured ? <p className="login-setup-note">Supabase ve sahip hesabı ayarları eksik. Kurulum rehberini kontrol et.</p> : null}
     </form>
   );
 }
