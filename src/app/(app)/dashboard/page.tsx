@@ -4,7 +4,7 @@ import { MetricCard } from "@/components/app/metric-card";
 const focusItems = [
   { number: "01", title: "Projeyi keşfet", detail: "GitHub arama filtreleriyle ilgi alanına göre depo bul.", href: "/discover", cta: "Depo aramaya başla" },
   { number: "02", title: "Teknik yapıyı incele", detail: "README, klasör yapısı, diller ve bağımlılıkları birlikte değerlendir.", href: "/discover", cta: "Araştırma akışını gör" },
-  { number: "03", title: "Kendi arşivini oluştur", detail: "İşe yarayan depoları notların ve etiketlerinle sakla.", href: "/saved", cta: "Kaydedilenlere git" }
+  { number: "03", title: "Cihazında arşiv oluştur", detail: "İşe yarayan depoları giriş yapmadan kaydet.", href: "/saved", cta: "Kaydedilenlere git" }
 ];
 
 export default function DashboardPage() {
@@ -12,7 +12,7 @@ export default function DashboardPage() {
     <div className="page-stack">
       <section className="welcome-row">
         <div>
-          <div className="eyebrow"><span className="eyebrow-line" /> PERSONAL RESEARCH SPACE</div>
+          <div className="eyebrow"><span className="eyebrow-line" /> OPEN GITHUB RESEARCH</div>
           <h1>Merhaba, araştırmacı.</h1>
           <p>Bugün GitHub&apos;da nelerin üretildiğini keşfetmeye hazır mısın?</p>
         </div>
@@ -20,9 +20,9 @@ export default function DashboardPage() {
       </section>
 
       <section className="metric-grid" aria-label="Araştırma özeti">
-        <MetricCard label="Kaydedilen depo" value="0" hint="Kişisel arşiv" icon="▣" />
-        <MetricCard label="Araştırma raporu" value="0" hint="Henüz rapor yok" icon="⌑" />
-        <MetricCard label="Karşılaştırma" value="0" hint="Bekleyen liste" icon="⇄" />
+        <MetricCard label="Kaydedilen depo" value="0" hint="Bu tarayıcıda" icon="▣" />
+        <MetricCard label="Teknik inceleme" value="Açık" hint="Kaynak dosyalarından" icon="⌑" />
+        <MetricCard label="Arama filtreleri" value="GitHub" hint="Stars, dil, konu ve tarih" icon="⇄" />
         <MetricCard label="AI inceleme" value="Sonra" hint="İkinci aşama" icon="✳" />
       </section>
 
@@ -46,7 +46,7 @@ export default function DashboardPage() {
       <section className="focus-section">
         <div className="section-heading-row">
           <div><div className="section-kicker">ARAŞTIRMA AKIŞI</div><h2>Nasıl ilerleyeceğiz?</h2></div>
-          <span className="muted-meta">Kişisel araç · Sürüm 0.1</span>
+          <span className="muted-meta">Açık erişim · Sürüm 0.2</span>
         </div>
         <div className="focus-grid">
           {focusItems.map((item) => (
