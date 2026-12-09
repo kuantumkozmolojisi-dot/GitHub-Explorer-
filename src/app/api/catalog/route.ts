@@ -21,7 +21,7 @@ export async function GET(request: NextRequest) {
     let requestQuery = supabase
       .from("repo_catalog")
       .select(
-        "github_id,full_name,owner,repo_name,html_url,description,homepage,primary_language,stars,forks,watchers,open_issues,topics,license_spdx,default_branch,repo_created_at,repo_updated_at,pushed_at,archived,is_fork,visibility,repo_size,languages,readme_original,readme_turkish,readme_translated_at,technical_profile,technical_updated_at,search_count,first_seen_at,last_seen_at",
+        "github_id,full_name,owner,repo_name,html_url,description,homepage,primary_language,stars,forks,watchers,open_issues,topics,license_spdx,default_branch,repo_created_at,repo_updated_at,pushed_at,archived,is_fork,visibility,repo_size,readme_translated_at,technical_updated_at,search_count,first_seen_at,last_seen_at",
         { count: "exact" }
       );
 
@@ -36,10 +36,17 @@ export async function GET(request: NextRequest) {
 
     if (error) throw error;
 
+    const [technicalResult, translationResult] = await Promise.all([
+      supabase.from("repo_catalog").select("github_id", { count: "exact", head: true }).not("technical_updated_at", "is", null),
+      supabase.from("repo_catalog").select("github_id", { count: "exact", head: true }).not("readme_translated_at", "is", null)
+    ]);
+
     return NextResponse.json(
       {
         repositories: data ?? [],
         totalCount: count ?? 0,
+        technicalCount: technicalResult.count ?? 0,
+        translatedReadmeCount: translationResult.count ?? 0,
         page,
         perPage: limit,
         lastUpdatedAt: data?.[0]?.last_seen_at ?? null
