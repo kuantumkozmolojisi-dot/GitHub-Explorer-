@@ -45,7 +45,7 @@ export async function GET(_request: NextRequest, context: RouteContext) {
           graphQL: getGitHubAuthMode() === "public" || graphQLResult.status === "rejected"
         }
       },
-      { headers: { "Cache-Control": "private, no-store" } }
+      { headers: { "Cache-Control": "public, s-maxage=120, stale-while-revalidate=600" } }
     );
   } catch (error) {
     const status = typeof error === "object" && error && "status" in error
