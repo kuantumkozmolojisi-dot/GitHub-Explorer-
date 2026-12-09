@@ -1,8 +1,8 @@
 # GitHub Explorer
 
-A personal GitHub repository discovery and technical research workspace. Search public GitHub projects, inspect their technical structure, and keep an evidence-backed research archive.
+A public GitHub repository discovery and technical research workspace. No account or login is required to search public GitHub projects or inspect their technical structure. Repositories saved from the interface are stored locally in the current browser.
 
-> **Status:** Foundation v0.2. This source includes the Next.js application shell, owner-gated Supabase Auth, GitHub REST search, GraphQL enrichment, a bounded static repository analyzer, and save/remove API routes. Dedicated Supabase provisioning and full CI/build verification remain pending.
+> **Status:** Public research workspace. GitHub search, repository details, and bounded static analysis are available without sign-in. The browser archive uses local storage and stays on the current device. The legacy Supabase saved-repository API remains owner-authenticated and is not used by the public interface.
 
 ## Technology
 
@@ -29,7 +29,7 @@ bun run dev
 
 The project keeps its existing npm-compatible scripts. For local fallback, `npm install` and `npm run dev` remain available. Bun is pinned through the `packageManager` field; Vercel Preview builds use the Bun runtime through `vercel.json`.
 
-Configure these environment variables in `.env.local`:
+For authenticated GitHub API quota, optionally configure `GITHUB_TOKEN` in the server environment. Supabase variables are not required for public search or analysis. The legacy private archive API still requires its existing Supabase configuration.
 
 | Variable | Purpose |
 |---|---|
@@ -38,14 +38,14 @@ Configure these environment variables in `.env.local`:
 | `GITHUB_EXPLORER_OWNER_EMAIL` | Only account allowed into this personal workspace |
 | `GITHUB_TOKEN` | Optional server-only GitHub token for higher API limits and GraphQL |
 
-Create the owner account manually in Supabase Auth, disable public sign-ups, configure local/Preview callback URLs, and review/apply `supabase/schema.sql` only to a dedicated GitHub Explorer project. Never use or expose a Supabase service-role/secret key.
+No Supabase account is needed to use the public research features. Keep any existing Supabase project and RLS schema private; never use or expose a Supabase service-role/secret key.
 
 ## Features in the foundation
 
 - GitHub repository search using standard GitHub qualifiers such as `topic:nextjs stars:>100` and `language:typescript pushed:>2026-10-01`.
 - Repository details from REST and selected GraphQL statistics.
 - Static manifest/config analysis for framework, runtime, package manager, database, testing, lint, typecheck, CI, Docker, Vercel, license and security-policy signals.
-- Personal saved-repository archive with owner-scoped database access.
+- Device-local saved-repository archive that works without an account.
 
 The analyzer reads an allowlist of configuration files with file-size limits. It does not fetch `.env` files or execute repository code. Findings are evidence signals, not a complete code-quality or security audit. Vercel compatibility is an indicator, not a deployment guarantee.
 
@@ -64,6 +64,6 @@ The same scripts can still be invoked with npm for local compatibility.
 
 ## Security and deployment
 
-The source repository is currently public; the running application is owner-email allowlisted and has no public sign-up UI. GitHub credentials stay server-side. Exposed Supabase tables use RLS ownership policies. Never commit `.env.local` or secrets. Connect Vercel only after the first source commit, validate Preview first, and make Production deployment a separate explicit decision.
+The source repository and research interface are public. No login, registration, or account cookie is required for repository search and analysis. Saved repository names and metadata are stored in the browser's local storage. GitHub credentials stay server-side. Exposed Supabase tables use RLS ownership policies. Never commit `.env.local` or secrets. Validate changes in Vercel Preview before releasing to Production. Supabase remains optional for the public research flow.
 
 See `docs/ARCHITECTURE.md`, `docs/SECURITY.md`, and `docs/IMPLEMENTATION_PLAN.md` for implementation details.
