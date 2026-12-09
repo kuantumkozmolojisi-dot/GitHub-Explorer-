@@ -1,9 +1,9 @@
 import Link from "next/link";
-import { MetricCard } from "@/components/app/metric-card";
+import { ResearchMetrics } from "@/components/app/research-metrics";
 
 const focusItems = [
   { number: "01", title: "Projeyi keşfet", detail: "GitHub arama filtreleriyle ilgi alanına göre depo bul.", href: "/discover", cta: "Depo aramaya başla" },
-  { number: "02", title: "Teknik yapıyı incele", detail: "README, klasör yapısı, diller ve bağımlılıkları birlikte değerlendir.", href: "/discover", cta: "Araştırma akışını gör" },
+  { number: "02", title: "Teknik yapıyı incele", detail: "README, klasör yapısı, diller ve bağımlılıkları birlikte değerlendir.", href: "/library", cta: "Ortak kataloğu incele" },
   { number: "03", title: "Cihazında arşiv oluştur", detail: "İşe yarayan depoları giriş yapmadan kaydet.", href: "/saved", cta: "Kaydedilenlere git" }
 ];
 
@@ -19,19 +19,14 @@ export default function DashboardPage() {
         <Link href="/discover" className="primary-button welcome-cta">⌕ <span>Depo keşfet</span></Link>
       </section>
 
-      <section className="metric-grid" aria-label="Araştırma özeti">
-        <MetricCard label="Kaydedilen depo" value="0" hint="Bu tarayıcıda" icon="▣" source="local-archive" />
-        <MetricCard label="Teknik inceleme" value="Açık" hint="Kaynak dosyalarından" icon="⌑" />
-        <MetricCard label="Arama filtreleri" value="GitHub" hint="Stars, dil, konu ve tarih" icon="⇄" />
-        <MetricCard label="AI inceleme" value="Sonra" hint="İkinci aşama" icon="✳" />
-      </section>
+      <ResearchMetrics />
 
       <section className="dashboard-feature">
         <div className="feature-copy">
           <div className="feature-label"><span className="status-dot" /> GITHUB EXPLORER · V0.2 FOUNDATION</div>
-          <h2>Bir depoyu bulmak başlangıç.<br /><span>Gerçekten anlamak</span> asıl mesele.</h2>
-          <p>GitHub Explorer, GitHub depolarını yalnızca popülerliğine göre sıralamak yerine; teknolojisini, geliştirme hareketliliğini ve yayınlama gereksinimlerini kaynak dosyalarından incelemek için tasarlanıyor.</p>
-          <Link href="/discover" className="text-link">İlk aramanı yap <span>→</span></Link>
+          <h2>Bir depoyu bulmak başlangıç.<br /><span>Bilgisini birlikte biriktirmek</span> asıl mesele.</h2>
+          <p>Arama sonuçları ortak kataloğa eklenir. Teknik profiller, kaynak dosyalarından çıkarılan kanıtlar ve Türkçe README çevirileri GitHub sayfasına gitmeden bu araştırma alanında görüntülenir.</p>
+          <Link href="/library" className="text-link">Ortak repo kataloğunu aç <span>→</span></Link>
         </div>
         <div className="feature-visual" aria-hidden="true">
           <div className="orbit orbit-one" /><div className="orbit orbit-two" />
