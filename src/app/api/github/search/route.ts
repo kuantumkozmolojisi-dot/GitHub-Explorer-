@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { createGitHubClient } from "@/lib/github/octokit";
 import { toGitHubErrorMessage } from "@/lib/github/errors";
 import { repositorySearchSchema } from "@/lib/github/schemas";
+import { createPublicSupabaseClient } from "@/lib/supabase/public-server";
 
 export const dynamic = "force-dynamic";
 
@@ -34,19 +35,67 @@ export async function GET(request: NextRequest) {
       per_page: perPage
     });
 
+    const repositories = result.data.items;
+    let catalogSavedCount = 0;
+    let catalogTotalCount: number | null = null;
+    let catalogWarning: string | null = null;
+
+    if (repositories.length > 0) {
+      try {
+        const supabase = createPublicSupabaseClient();
+        const catalogRows = repositories.map((repository) => ({
+          github_id: String(repository.id),
+          full_name: repository.full_name,
+          html_url: repository.html_url,
+          description: repository.description,
+          homepage: repository.homepage,
+          primary_language: repository.language,
+          stars: repository.stargazers_count,
+          forks: repository.forks_count,
+          watchers: repository.watchers_count,
+          open_issues: repository.open_issues_count,
+          topics: repository.topics ?? [],
+          license_spdx: repository.license?.spdx_id ?? null,
+          default_branch: repository.default_branch,
+          repo_created_at: repository.created_at,
+          repo_updated_at: repository.updated_at,
+          pushed_at: repository.pushed_at,
+          archived: repository.archived,
+          is_fork: repository.fork,
+          visibility: repository.visibility,
+          repo_size: repository.size
+        }));
+
+        const { data: saved, error: saveError } = await supabase.rpc("catalog_upsert_repositories", {
+          p_repositories: catalogRows
+        });
+        if (saveError) throw saveError;
+        const response = saved as { saved_count?: number; total_count?: number } | null;
+        catalogSavedCount = response?.saved_count ?? repositories.length;
+        catalogTotalCount = response?.total_count ?? null;
+      } catch {
+        catalogWarning = "Arama sonuçları getirildi ancak ortak kataloğa kaydedilemedi. Biraz sonra yeniden deneyebilirsin.";
+      }
+    }
+
     return NextResponse.json(
       {
         totalCount: result.data.total_count,
         incompleteResults: result.data.incomplete_results,
-        repositories: result.data.items,
+        repositories,
         pagination: { page, perPage },
+        catalog: {
+          savedCount: catalogSavedCount,
+          totalCount: catalogTotalCount,
+          warning: catalogWarning
+        },
         rateLimit: {
           limit: Number(result.headers["x-ratelimit-limit"] ?? 0),
           remaining: Number(result.headers["x-ratelimit-remaining"] ?? 0),
           resetAt: Number(result.headers["x-ratelimit-reset"] ?? 0)
         }
       },
-      { headers: { "Cache-Control": "public, s-maxage=60, stale-while-revalidate=300" } }
+      { headers: { "Cache-Control": "private, no-store" } }
     );
   } catch (error) {
     const status = typeof error === "object" && error && "status" in error
