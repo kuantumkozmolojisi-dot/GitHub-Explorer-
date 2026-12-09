@@ -46,7 +46,7 @@ export async function GET(request: NextRequest) {
           resetAt: Number(result.headers["x-ratelimit-reset"] ?? 0)
         }
       },
-      { headers: { "Cache-Control": "private, no-store" } }
+      { headers: { "Cache-Control": "public, s-maxage=60, stale-while-revalidate=300" } }
     );
   } catch (error) {
     const status = typeof error === "object" && error && "status" in error
