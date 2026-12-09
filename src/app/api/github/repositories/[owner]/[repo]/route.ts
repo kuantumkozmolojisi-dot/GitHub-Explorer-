@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { createGitHubClient, getGitHubAuthMode } from "@/lib/github/octokit";
 import { getRepositoryGraphQLSummary } from "@/lib/github/graphql";
 import { toGitHubErrorMessage } from "@/lib/github/errors";
-import { createPublicSupabaseClient } from "@/lib/supabase/public-server";
+import { createPublicSupabaseClient, getCatalogWriteSecret } from "@/lib/supabase/public-server";
 
 export const dynamic = "force-dynamic";
 
@@ -39,6 +39,7 @@ export async function GET(_request: NextRequest, context: RouteContext) {
     let catalogSaved = false;
     try {
       const supabase = createPublicSupabaseClient();
+      const writeKey = getCatalogWriteSecret();
       const { data: existingRepo, error: lookupError } = await supabase
         .from("repo_catalog")
         .select("github_id")
@@ -48,6 +49,7 @@ export async function GET(_request: NextRequest, context: RouteContext) {
 
       if (!existingRepo) {
         const { error: upsertError } = await supabase.rpc("catalog_upsert_repositories", {
+          p_write_key: writeKey,
           p_repositories: [{
             github_id: String(repository.id),
             full_name: repository.full_name,
@@ -75,6 +77,7 @@ export async function GET(_request: NextRequest, context: RouteContext) {
       }
 
       await supabase.rpc("catalog_update_repo_details", {
+        p_write_key: writeKey,
         p_full_name: repository.full_name,
         p_languages: languages,
         p_readme_original: readme,
