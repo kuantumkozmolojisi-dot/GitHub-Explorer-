@@ -21,7 +21,7 @@ export default async function UpdatePasswordPage() {
           <h1>Yeni parolanı belirle.</h1>
           <p>{user.email ?? "Hesabın"} için yeni ve güçlü bir parola oluştur.</p>
         </div>
-        <UpdatePasswordForm email={user.email ?? ""} />
+        <UpdatePasswordForm />
         <div className="login-security">
           <span className="security-icon">◇</span>
           <span>Parola yalnızca Supabase Auth üzerinden güncellenir.</span>
