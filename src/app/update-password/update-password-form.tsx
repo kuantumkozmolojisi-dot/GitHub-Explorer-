@@ -73,7 +73,7 @@ export function UpdatePasswordForm() {
       <button className="primary-button login-submit" type="submit" disabled={pending}>
         {pending ? "Parola güncelleniyor…" : "Yeni parolayı kaydet"}<span>→</span>
       </button>
-      <p className="auth-helper">Parolan güncellendiğinde GitHub Explorer'a girişin açık kalacak.</p>
+      <p className="auth-helper">Parolan güncellendiğinde GitHub Explorer&apos;a girişin açık kalacak.</p>
     </form>
   );
 }
