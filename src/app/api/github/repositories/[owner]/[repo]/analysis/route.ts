@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { createGitHubClient } from "@/lib/github/octokit";
 import { buildRepositoryAnalysis } from "@/lib/github/analysis";
 import { toGitHubErrorMessage } from "@/lib/github/errors";
-import { createPublicSupabaseClient } from "@/lib/supabase/public-server";
+import { createPublicSupabaseClient, getCatalogWriteSecret } from "@/lib/supabase/public-server";
 
 export const dynamic = "force-dynamic";
 
@@ -79,7 +79,9 @@ export async function GET(_request: NextRequest, context: RouteContext) {
     let catalogSaved = false;
     try {
       const supabase = createPublicSupabaseClient();
+      const writeKey = getCatalogWriteSecret();
       const { error: saveError } = await supabase.rpc("catalog_update_repo_analysis", {
+        p_write_key: writeKey,
         p_full_name: `${owner}/${repo}`,
         p_technical_profile: analysis
       });
