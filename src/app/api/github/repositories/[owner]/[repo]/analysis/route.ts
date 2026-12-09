@@ -1,5 +1,4 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getAuthorizedUser } from "@/lib/auth/guard";
 import { createGitHubClient } from "@/lib/github/octokit";
 import { buildRepositoryAnalysis } from "@/lib/github/analysis";
 import { toGitHubErrorMessage } from "@/lib/github/errors";
@@ -26,9 +25,6 @@ function decodeBase64(value: string) {
 
 export async function GET(_request: NextRequest, context: RouteContext) {
   void _request;
-  const user = await getAuthorizedUser();
-  if (!user) return NextResponse.json({ error: "Oturum gerekli." }, { status: 401 });
-
   const { owner, repo } = await context.params;
   if (!/^[a-zA-Z0-9-]{1,39}$/.test(owner) || !/^[a-zA-Z0-9._-]{1,100}$/.test(repo)) {
     return NextResponse.json({ error: "Geçersiz depo adresi." }, { status: 400 });
