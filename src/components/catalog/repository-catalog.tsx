@@ -56,6 +56,7 @@ export function RepositoryCatalog() {
   const [technicalCount, setTechnicalCount] = useState(0);
   const [translatedReadmeCount, setTranslatedReadmeCount] = useState(0);
   const [query, setQuery] = useState("");
+  const [queryDraft, setQueryDraft] = useState("");
   const [language, setLanguage] = useState("");
   const [sort, setSort] = useState("last_seen_at");
   const [page, setPage] = useState(1);
@@ -93,6 +94,14 @@ export function RepositoryCatalog() {
     const initial = window.setTimeout(() => void load(), 0);
     return () => window.clearTimeout(initial);
   }, [load]);
+
+  useEffect(() => {
+    const debounce = window.setTimeout(() => {
+      setQuery(queryDraft);
+      setPage(1);
+    }, 350);
+    return () => window.clearTimeout(debounce);
+  }, [queryDraft]);
 
   useEffect(() => {
     const refresh = () => void load(true);
@@ -143,7 +152,7 @@ export function RepositoryCatalog() {
         </div>
 
         <div className="catalog-toolbar">
-          <input value={query} onChange={(event) => { setQuery(event.target.value); setPage(1); }} placeholder="Sahip/depo adı ara" aria-label="Katalogda depo ara" />
+          <input value={queryDraft} onChange={(event) => setQueryDraft(event.target.value)} placeholder="Sahip/depo adı ara" aria-label="Katalogda depo ara" />
           <select value={language} onChange={(event) => { setLanguage(event.target.value); setPage(1); }} aria-label="Programlama dili">
             <option value="">Tüm diller</option>
             {languages.map((item) => <option key={item} value={item}>{item}</option>)}
