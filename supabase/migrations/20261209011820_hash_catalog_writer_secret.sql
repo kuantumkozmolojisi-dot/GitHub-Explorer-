@@ -1,7 +1,5 @@
--- Convert the original private split-key storage into a one-way SHA-256 digest.
--- The previous migration creates catalog_api_key_parts;
--- existing installations with catalog_api_key_parts are migrated without losing the
--- currently configured Vercel writer credential.
+-- Convert the private split-key storage created by the previous migration into a one-way SHA-256 digest.
+-- This preserves the Vercel writer credential while removing the raw key parts from Supabase.
 
 create table if not exists private.catalog_api_key_hash (
   key_name text primary key,
