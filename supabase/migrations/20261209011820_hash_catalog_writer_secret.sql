@@ -1,5 +1,5 @@
 -- Convert the original private split-key storage into a one-way SHA-256 digest.
--- Fresh installations already create catalog_api_key_hash in the security migration;
+-- The previous migration creates catalog_api_key_parts;
 -- existing installations with catalog_api_key_parts are migrated without losing the
 -- currently configured Vercel writer credential.
 
