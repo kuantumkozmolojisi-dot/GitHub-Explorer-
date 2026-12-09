@@ -42,7 +42,7 @@ export function TranslationSettings() {
           <button type="button" className="primary-button" onClick={save}>Kaydet</button>
         </div>
         {saved ? <p role="status" className="translation-settings-success">Anahtar bu tarayıcıya kaydedildi.</p> : null}
-        <p className="side-disclaimer">Güvenlik: Tarayıcı verilerine erişebilen kişiler anahtarı görebilir. Google AI Studio veya Google Cloud tarafında anahtar kısıtlamaları ve kullanım kotası belirle. Anahtarı kaldırmak için alanı boşaltıp Kaydet'e bas.</p>
+        <p className="side-disclaimer">Güvenlik: Tarayıcı verilerine erişebilen kişiler anahtarı görebilir. Google AI Studio veya Google Cloud tarafında anahtar kısıtlamaları ve kullanım kotası belirle. Anahtarı kaldırmak için alanı boşaltıp Kaydet&apos;e bas.</p>
         <a className="text-link" href="https://aistudio.google.com/app/apikey" target="_blank" rel="noreferrer">Google AI Studio&apos;da API anahtarı oluştur ↗</a>
       </div>
     </section>
