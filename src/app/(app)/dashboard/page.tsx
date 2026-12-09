@@ -20,7 +20,7 @@ export default function DashboardPage() {
       </section>
 
       <section className="metric-grid" aria-label="Araştırma özeti">
-        <MetricCard label="Kaydedilen depo" value="0" hint="Bu tarayıcıda" icon="▣" />
+        <MetricCard label="Kaydedilen depo" value="0" hint="Bu tarayıcıda" icon="▣" source="local-archive" />
         <MetricCard label="Teknik inceleme" value="Açık" hint="Kaynak dosyalarından" icon="⌑" />
         <MetricCard label="Arama filtreleri" value="GitHub" hint="Stars, dil, konu ve tarih" icon="⇄" />
         <MetricCard label="AI inceleme" value="Sonra" hint="İkinci aşama" icon="✳" />
