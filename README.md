@@ -43,7 +43,7 @@ bun run dev
 | `GITHUB_TOKEN` | Optional server-only GitHub token for higher REST limits and GraphQL enrichment. |
 | `GITHUB_EXPLORER_OWNER_EMAIL` | Optional; retained only for the legacy owner-authenticated API. |
 
-For a fresh Supabase project, apply the migrations in `supabase/migrations` in timestamp order. Set the same random 64-character hex value as the Vercel sensitive variable `REPO_CATALOG_WRITE_SECRET`, then split it into four 16-character parts in the private `catalog_api_key_parts` row. The SQL file documents this setup. The value must never be put in source control, a browser variable, or a README.
+For a fresh Supabase project, apply the migrations in `supabase/migrations` in timestamp order. Generate a random 64-character hex value and configure that exact value as the Vercel Sensitive environment variable `REPO_CATALOG_WRITE_SECRET`. Then set the matching SHA-256 digest in Supabase with `update private.catalog_api_key_hash set secret_hash = extensions.digest('SAME_64_CHARACTER_VALUE','sha256'), updated_at = now() where key_name = 'repo_catalog_writer';`. Replace the placeholder with the same value configured in Vercel. Never put the raw value in source control, a browser variable, or a README.
 
 The public catalogue reads only public repository metadata. Personal records from the legacy private tables remain behind the owner guard and RLS; no anonymous grants are added to those tables.
 
