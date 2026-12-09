@@ -1,7 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import Image from "next/image";
 import { useCallback, useEffect, useState } from "react";
 
 type CatalogRepository = {
@@ -91,7 +90,8 @@ export function RepositoryCatalog() {
   }, [query, language, sort, page]);
 
   useEffect(() => {
-    void load();
+    const initial = window.setTimeout(() => void load(), 0);
+    return () => window.clearTimeout(initial);
   }, [load]);
 
   useEffect(() => {
