@@ -66,13 +66,18 @@ export async function GET(request: NextRequest) {
           repo_size: repository.size
         }));
 
-        const { data: saved, error: saveError } = await supabase.rpc("catalog_upsert_repositories", {
-          p_repositories: catalogRows
-        });
-        if (saveError) throw saveError;
-        const response = saved as { saved_count?: number; total_count?: number } | null;
-        catalogSavedCount = response?.saved_count ?? repositories.length;
-        catalogTotalCount = response?.total_count ?? null;
+        let latestCount: number | null = null;
+        for (let offset = 0; offset < catalogRows.length; offset += 20) {
+          const batch = catalogRows.slice(offset, offset + 20);
+          const { data: saved, error: saveError } = await supabase.rpc("catalog_upsert_repositories", {
+            p_repositories: batch
+          });
+          if (saveError) throw saveError;
+          const response = saved as { saved_count?: number; total_count?: number } | null;
+          catalogSavedCount += response?.saved_count ?? batch.length;
+          latestCount = response?.total_count ?? latestCount;
+        }
+        catalogTotalCount = latestCount;
       } catch {
         catalogWarning = "Arama sonuçları getirildi ancak ortak kataloğa kaydedilemedi. Biraz sonra yeniden deneyebilirsin.";
       }
