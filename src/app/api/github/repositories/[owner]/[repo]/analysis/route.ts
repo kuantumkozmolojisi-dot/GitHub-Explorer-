@@ -75,7 +75,7 @@ export async function GET(_request: NextRequest, context: RouteContext) {
     analysis.skippedLargeFiles = [...new Set([...analysis.skippedLargeFiles, ...skippedLargeFiles])];
     if (analysis.skippedLargeFiles.length) analysis.completeness = "partial";
 
-    return NextResponse.json(analysis, { headers: { "Cache-Control": "private, no-store" } });
+    return NextResponse.json(analysis, { headers: { "Cache-Control": "public, s-maxage=900, stale-while-revalidate=3600" } });
   } catch (error) {
     const status = typeof error === "object" && error && "status" in error ? Number(error.status) : undefined;
     return NextResponse.json(
