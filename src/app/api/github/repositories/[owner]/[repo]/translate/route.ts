@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { createPublicSupabaseClient } from "@/lib/supabase/public-server";
+import { createPublicSupabaseClient, getCatalogWriteSecret } from "@/lib/supabase/public-server";
 
 export const dynamic = "force-dynamic";
 
@@ -80,7 +80,9 @@ export async function POST(request: NextRequest, context: RouteContext) {
     }
 
     const supabase = createPublicSupabaseClient();
+    const writeKey = getCatalogWriteSecret();
     const { error: saveError } = await supabase.rpc("catalog_update_readme_translation", {
+      p_write_key: writeKey,
       p_full_name: `${owner}/${repo}`,
       p_readme_turkish: translated,
       p_model: "gemini-3.8-flash"
