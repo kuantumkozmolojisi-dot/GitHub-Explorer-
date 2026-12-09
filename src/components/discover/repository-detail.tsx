@@ -30,6 +30,8 @@ type RepositoryDetailPayload = {
   };
   languages?: Record<string, number>;
   readme?: string | null;
+  readmeTurkish?: string | null;
+  catalogSaved?: boolean;
   graphQL?: {
     stargazerCount: number;
     forkCount: number;
@@ -58,7 +60,9 @@ export function RepositoryDetail({ owner, repo }: { owner: string; repo: string 
   const [data, setData] = useState<RepositoryDetailPayload | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
-  const [tab, setTab] = useState<"overview" | "readme">("overview");
+  const [tab, setTab] = useState<"overview" | "readme-original" | "readme-turkish">("overview");
+  const [translating, setTranslating] = useState(false);
+  const [translationError, setTranslationError] = useState("");
 
   useEffect(() => {
     const controller = new AbortController();
@@ -87,6 +91,35 @@ export function RepositoryDetail({ owner, repo }: { owner: string; repo: string 
   const languageTotal = languageEntries.reduce((total, [, bytes]) => total + bytes, 0);
   const repository = data?.repository;
 
+  async function translateReadme() {
+    if (!data?.readme) return;
+    const apiKey = window.localStorage.getItem("github-explorer:gemini-api-key:v1") ?? "";
+    if (!apiKey) {
+      setTranslationError("Türkçe çeviri için önce Ayarlar bölümüne Google AI Studio API anahtarını ekle.");
+      return;
+    }
+    setTranslating(true);
+    setTranslationError("");
+    try {
+      const response = await fetch(
+        "/api/github/repositories/" + encodeURIComponent(owner) + "/" + encodeURIComponent(repo) + "/translate",
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ apiKey, markdown: data.readme })
+        }
+      );
+      const payload = await response.json() as { translated?: string; error?: string };
+      if (!response.ok || !payload.translated) throw new Error(payload.error || "README çevrilemedi.");
+      setData((current) => current ? { ...current, readmeTurkish: payload.translated ?? null } : current);
+      setTab("readme-turkish");
+    } catch (caught) {
+      setTranslationError(caught instanceof Error ? caught.message : "README çevrilemedi.");
+    } finally {
+      setTranslating(false);
+    }
+  }
+
   if (loading) return <div className="detail-loading"><span className="large-spinner" /><strong>Depo kaynakları inceleniyor…</strong><span>REST ve GraphQL verileri getiriliyor.</span></div>;
   if (error || !repository) return <div className="page-stack"><Link href="/discover" className="back-link">← Depo keşfine dön</Link><div className="error-panel"><span>!</span><div><strong>Depo incelenemedi</strong><p>{error || "Depo bilgisi bulunamadı."}</p></div></div></div>;
 
@@ -112,6 +145,8 @@ export function RepositoryDetail({ owner, repo }: { owner: string; repo: string 
         </div>
       </section>
 
+      {data.catalogSaved ? <div className="catalog-saved-note"><span className="status-dot" /> Bu depo ortak araştırma kataloğuna kaydedildi. Teknik profil ve README güncellemeleri burada saklanır.</div> : null}
+
       <section className="detail-metrics">
         <div><span>☆</span><strong>{compact(repository.stargazers_count)}</strong><small>Yıldız</small></div>
         <div><span>⑂</span><strong>{compact(repository.forks_count)}</strong><small>Fork</small></div>
@@ -127,7 +162,8 @@ export function RepositoryDetail({ owner, repo }: { owner: string; repo: string 
         <div className="detail-main-card">
           <div className="detail-tabs">
             <button className={tab === "overview" ? "selected" : ""} onClick={() => setTab("overview")}>Genel bakış</button>
-            <button className={tab === "readme" ? "selected" : ""} onClick={() => setTab("readme")}>README kaynağı</button>
+            <button className={tab === "readme-original" ? "selected" : ""} onClick={() => setTab("readme-original")}>README · Orijinal</button>
+            <button className={tab === "readme-turkish" ? "selected" : ""} onClick={() => setTab("readme-turkish")}>README · Türkçe</button>
           </div>
           {tab === "overview" ? (
             <div className="detail-overview">
@@ -150,7 +186,29 @@ export function RepositoryDetail({ owner, repo }: { owner: string; repo: string 
             </div>
           ) : (
             <div className="readme-view">
-              {data.readme ? <pre>{data.readme}</pre> : <div className="readme-empty">README dosyası bulunamadı veya GitHub üzerinden okunamadı.</div>}
+              <div className="readme-toolbar">
+                <div>
+                  <strong>{tab === "readme-original" ? "README'nin kaynak metni" : "Türkçe README"}</strong>
+                  <span>{tab === "readme-original" ? "GitHub'dan alınan özgün içerik" : data.readmeTurkish ? "Gemini ile çevrildi ve ortak kataloğa kaydedildi" : "Henüz Türkçe çeviri oluşturulmadı"}</span>
+                </div>
+                {!data.readmeTurkish && data.readme ? (
+                  <button type="button" className="primary-button" onClick={() => void translateReadme()} disabled={translating}>
+                    {translating ? "Türkçeye çevriliyor…" : "Türkçeye çevir"}
+                  </button>
+                ) : null}
+              </div>
+              {translationError ? <div className="error-panel"><span>!</span><div><strong>Çeviri tamamlanamadı</strong><p>{translationError}</p><Link className="text-link" href="/settings">Çeviri ayarlarını aç →</Link></div></div> : null}
+              {tab === "readme-original" ? (
+                data.readme ? <pre>{data.readme}</pre> : <div className="readme-empty">README dosyası bulunamadı veya GitHub üzerinden okunamadı.</div>
+              ) : (
+                data.readmeTurkish ? <pre>{data.readmeTurkish}</pre> : (
+                  <div className="readme-empty">
+                    <strong>Türkçe README henüz hazır değil.</strong>
+                    <p>Önce Ayarlar bölümünden Google AI Studio anahtarını ekle, sonra Türkçeye çevir düğmesini kullan.</p>
+                    <Link className="text-link" href="/settings">Çeviri ayarlarına git →</Link>
+                  </div>
+                )
+              )}
             </div>
           )}
         </div>
