@@ -14,3 +14,9 @@ export function createPublicSupabaseClient() {
     }
   });
 }
+
+export function getCatalogWriteSecret() {
+  const secret = process.env.REPO_CATALOG_WRITE_SECRET;
+  if (!secret) throw new Error("REPO_CATALOG_WRITE_SECRET is not configured on the server.");
+  return secret;
+}
