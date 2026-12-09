@@ -31,6 +31,8 @@ type CatalogRepository = {
 type CatalogPayload = {
   repositories?: CatalogRepository[];
   totalCount?: number;
+  technicalCount?: number;
+  translatedReadmeCount?: number;
   error?: string;
 };
 
@@ -52,6 +54,8 @@ function detailPath(fullName: string) {
 export function RepositoryCatalog() {
   const [items, setItems] = useState<CatalogRepository[]>([]);
   const [total, setTotal] = useState(0);
+  const [technicalCount, setTechnicalCount] = useState(0);
+  const [translatedReadmeCount, setTranslatedReadmeCount] = useState(0);
   const [query, setQuery] = useState("");
   const [language, setLanguage] = useState("");
   const [sort, setSort] = useState("last_seen_at");
@@ -76,6 +80,8 @@ export function RepositoryCatalog() {
       if (!response.ok) throw new Error(payload.error || "Katalog alınamadı.");
       setItems(payload.repositories ?? []);
       setTotal(payload.totalCount ?? 0);
+      setTechnicalCount(payload.technicalCount ?? 0);
+      setTranslatedReadmeCount(payload.translatedReadmeCount ?? 0);
       setLastUpdated(payload.lastUpdatedAt ?? null);
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : "Katalog alınamadı.");
@@ -119,9 +125,14 @@ export function RepositoryCatalog() {
           <div className="metric-label">Katalogdaki depo</div>
         </article>
         <article className="metric-card">
-          <div className="metric-topline"><span className="metric-icon">↻</span><span className="metric-hint">Son 20 saniyede kontrol</span></div>
-          <div className="metric-value">Canlı</div>
-          <div className="metric-label">Katalog senkronizasyonu</div>
+          <div className="metric-topline"><span className="metric-icon">⌘</span><span className="metric-hint">Kaynak dosyalarından</span></div>
+          <div className="metric-value">{number(technicalCount)}</div>
+          <div className="metric-label">Teknik profili kayıtlı</div>
+        </article>
+        <article className="metric-card">
+          <div className="metric-topline"><span className="metric-icon">文</span><span className="metric-hint">Gemini çevirisi</span></div>
+          <div className="metric-value">{number(translatedReadmeCount)}</div>
+          <div className="metric-label">Türkçe README hazır</div>
         </article>
       </section>
 
