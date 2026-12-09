@@ -3,7 +3,6 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
-import { signOutAction } from "@/app/auth/actions";
 
 const navigation = [
   { href: "/dashboard", label: "Genel Bakış", icon: "◫" },
@@ -11,7 +10,7 @@ const navigation = [
   { href: "/saved", label: "Kaydedilenler", icon: "▣" }
 ];
 
-export function AppShell({ children, email }: { children: ReactNode; email: string }) {
+export function AppShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
 
   return (
@@ -25,7 +24,7 @@ export function AppShell({ children, email }: { children: ReactNode; email: stri
           </span>
         </Link>
 
-        <div className="sidebar-section-label">ÇALIŞMA ALANI</div>
+        <div className="sidebar-section-label">ARAŞTIRMA</div>
         <nav className="side-nav" aria-label="Ana menü">
           {navigation.map((item) => {
             const active = pathname === item.href || pathname.startsWith(`${item.href}/`);
@@ -43,35 +42,32 @@ export function AppShell({ children, email }: { children: ReactNode; email: stri
           <div className="sidebar-note">
             <span className="status-dot" />
             <div>
-              <strong>Kişisel alan</strong>
-              <small>Yalnızca yetkili hesap</small>
+              <strong>Açık araştırma alanı</strong>
+              <small>Giriş gerektirmez</small>
             </div>
           </div>
           <div className="profile-row">
-            <div className="avatar">{email.slice(0, 1).toUpperCase() || "R"}</div>
+            <div className="avatar">GH</div>
             <div className="profile-copy">
-              <strong>{email}</strong>
-              <small>Workspace owner</small>
+              <strong>GitHub Explorer</strong>
+              <small>Herkese açık keşif</small>
             </div>
-            <form action={signOutAction}>
-              <button className="icon-button" type="submit" title="Oturumu kapat" aria-label="Oturumu kapat">↗</button>
-            </form>
           </div>
         </div>
       </aside>
 
       <div className="main-column">
         <header className="topbar">
-          <div className="breadcrumb"><span>GitHub Explorer</span><span className="breadcrumb-slash">/</span><strong>{navigation.find((item) => pathname.startsWith(item.href))?.label ?? "Workspace"}</strong></div>
+          <div className="breadcrumb"><span>GitHub Explorer</span><span className="breadcrumb-slash">/</span><strong>{navigation.find((item) => pathname.startsWith(item.href))?.label ?? "Araştırma"}</strong></div>
           <div className="topbar-right">
-            <span className="private-label"><span className="status-dot" /> OWNER-ONLY WORKSPACE</span>
-            <span className="topbar-avatar">{email.slice(0, 1).toUpperCase() || "R"}</span>
+            <span className="private-label"><span className="status-dot" /> PUBLIC RESEARCH</span>
+            <span className="topbar-avatar">GH</span>
           </div>
         </header>
         <main className="main-content">{children}</main>
         <footer className="app-footer">
-          <span>GitHub Explorer <span className="muted-separator">·</span> Personal GitHub research</span>
-          <span>Built for careful discovery</span>
+          <span>GitHub Explorer <span className="muted-separator">·</span> Açık GitHub araştırması</span>
+          <span>Kaynak odaklı teknik inceleme</span>
         </footer>
       </div>
     </div>
