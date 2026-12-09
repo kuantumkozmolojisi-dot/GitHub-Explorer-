@@ -36,9 +36,10 @@ export async function GET(request: NextRequest) {
 
     if (error) throw error;
 
-    const [technicalResult, translationResult] = await Promise.all([
+    const [technicalResult, translationResult, latestResult] = await Promise.all([
       supabase.from("repo_catalog").select("github_id", { count: "exact", head: true }).not("technical_updated_at", "is", null),
-      supabase.from("repo_catalog").select("github_id", { count: "exact", head: true }).not("readme_translated_at", "is", null)
+      supabase.from("repo_catalog").select("github_id", { count: "exact", head: true }).not("readme_translated_at", "is", null),
+      supabase.from("repo_catalog").select("last_seen_at").order("last_seen_at", { ascending: false }).limit(1).maybeSingle()
     ]);
 
     return NextResponse.json(
@@ -49,7 +50,7 @@ export async function GET(request: NextRequest) {
         translatedReadmeCount: translationResult.count ?? 0,
         page,
         perPage: limit,
-        lastUpdatedAt: data?.[0]?.last_seen_at ?? null
+        lastUpdatedAt: latestResult.data?.last_seen_at ?? null
       },
       { headers: { "Cache-Control": "public, s-maxage=15, stale-while-revalidate=30" } }
     );
