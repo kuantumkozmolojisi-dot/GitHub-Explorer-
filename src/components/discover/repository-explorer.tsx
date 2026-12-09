@@ -41,7 +41,7 @@ const quickSearches = [
   { label: "TypeScript araçları", query: "language:typescript stars:>500" },
   { label: "Rust projeleri", query: "language:rust stars:>100" },
   { label: "Veritabanları", query: "topic:database stars:>250" },
-  { label: "Son dönemde güncellenen", query: "stars:>50" }
+  { label: "Son dönemde güncellenen", query: "stars:>50 pushed:>=2026-10-01" }
 ];
 
 function formatNumber(value: number) {
