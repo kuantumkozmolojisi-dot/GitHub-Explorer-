@@ -1,65 +1,69 @@
 # GitHub Explorer
 
-A personal GitHub repository discovery and technical research workspace. Search public GitHub projects, inspect their technical structure, and keep an evidence-backed research archive.
+A public GitHub repository discovery and technical research workspace. No account, sign-in, or registration is required to search public repositories and inspect their technical structure.
 
-> **Status:** Foundation v0.2. This source includes the Next.js application shell, owner-gated Supabase Auth, GitHub REST search, GraphQL enrichment, a bounded static repository analyzer, and save/remove API routes. Dedicated Supabase provisioning and full CI/build verification remain pending.
+> **Current mode:** Public research. Search, repository details, and bounded static analysis are available without login. Saved repositories are kept in the current browser's local storage. They are not uploaded to Supabase or synchronized to other devices.
 
 ## Technology
 
 - Next.js 16 App Router, React 19, TypeScript
 - Tailwind CSS 4
-- GitHub REST + GraphQL through Octokit
-- Supabase Auth + PostgreSQL with RLS
+- GitHub REST + selected GraphQL enrichment through Octokit
 - Zod request validation
+- Bun package manager and Vercel Bun Functions runtime
 - Vercel Preview-first deployment
+
+Supabase Auth and PostgreSQL RLS code is retained only for the legacy protected saved-data API. The public interface does not call that API and does not require Supabase configuration.
 
 ## Progressive Web App
 
-The app is installable as a PWA on supported browsers. It provides an app manifest, Android-sized icons, and a service worker. Offline mode intentionally serves only a static offline page and versioned static assets; authenticated pages, API responses, and user data are never cached.
+The app is installable as a PWA on supported browsers. It provides an app manifest, Android-sized icons, and a service worker. Offline mode intentionally serves only a static offline page and versioned static assets; API responses and repository data are not cached by the service worker.
 
 ## Local setup
 
-Requires Node.js 22+ and npm 10+.
+Requires Bun 1.4.x (recommended) or Node.js 22+ with npm 10+.
 
 ```bash
-npm install
+bun install
 cp .env.example .env.local
-npm run dev
+bun run dev
 ```
 
-Configure these environment variables in `.env.local`:
+For higher GitHub API limits, optionally configure `GITHUB_TOKEN` as a server-only environment variable. Do not add it to a `NEXT_PUBLIC_*` variable. Public repository discovery still works without a token, subject to GitHub's unauthenticated API limits.
 
-| Variable | Purpose |
-|---|---|
-| `NEXT_PUBLIC_SUPABASE_URL` | Dedicated Supabase project URL |
-| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Supabase publishable key |
-| `GITHUB_EXPLORER_OWNER_EMAIL` | Only account allowed into this personal workspace |
-| `GITHUB_TOKEN` | Optional server-only GitHub token for higher API limits and GraphQL |
+The optional `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, and `GITHUB_EXPLORER_OWNER_EMAIL` settings are only needed for the legacy private archive API; they are not needed for the public research experience. Never use or expose a Supabase service-role/secret key.
 
-Create the owner account manually in Supabase Auth, disable public sign-ups, configure local/Preview callback URLs, and review/apply `supabase/schema.sql` only to a dedicated GitHub Explorer project. Never use or expose a Supabase service-role/secret key.
+## Features
 
-## Features in the foundation
+- GitHub repository search using GitHub qualifiers such as `topic:nextjs stars:>100`, `language:typescript`, and `pushed:>2026-10-01`.
+- Curated one-tap searches for Next.js, AI agents, AI projects, TypeScript, Rust, databases, and recently updated repositories.
+- Repository details from GitHub REST and optional GraphQL statistics.
+- Static manifest/config analysis for framework, runtime, package manager, database, testing, lint, typecheck, CI, Docker, Vercel, license, and security-policy signals.
+- Save/remove repository metadata in a device-local browser archive with no login.
+- Public GitHub response caching at the edge to reduce repeat API calls.
 
-- GitHub repository search using standard GitHub qualifiers such as `topic:nextjs stars:>100` and `language:typescript pushed:>2026-10-01`.
-- Repository details from REST and selected GraphQL statistics.
-- Static manifest/config analysis for framework, runtime, package manager, database, testing, lint, typecheck, CI, Docker, Vercel, license and security-policy signals.
-- Personal saved-repository archive with owner-scoped database access.
-
-The analyzer reads an allowlist of configuration files with file-size limits. It does not fetch `.env` files or execute repository code. Findings are evidence signals, not a complete code-quality or security audit. Vercel compatibility is an indicator, not a deployment guarantee.
+The analyzer reads an allowlist of known configuration files with file-size and file-count limits. It does not fetch real `.env` files or execute repository code. Example environment files are reduced to key names before analysis. Findings are evidence signals, not a complete code-quality or security audit. Vercel compatibility is an indicator, not a deployment guarantee.
 
 ## Commands
 
 ```bash
-npm run dev
-npm run typecheck
-npm run lint
-npm run check
-npm run build
-npm run start
+bun run dev
+bun run typecheck
+bun run lint
+bun run check
+bun run build
+bun run start
 ```
 
-## Security and deployment
+The existing scripts can also be invoked with npm when using the Node.js fallback.
 
-The source repository is currently public; the running application is owner-email allowlisted and has no public sign-up UI. GitHub credentials stay server-side. Exposed Supabase tables use RLS ownership policies. Never commit `.env.local` or secrets. Connect Vercel only after the first source commit, validate Preview first, and make Production deployment a separate explicit decision.
+## Security and privacy
 
-See `docs/ARCHITECTURE.md`, `docs/SECURITY.md`, and `docs/IMPLEMENTATION_PLAN.md` for implementation details.
+- Public research APIs return public GitHub metadata only and validate user-supplied query/path values.
+- GitHub credentials remain server-side.
+- Saved repositories in the public UI are stored in browser local storage. They remain on that browser profile and can be cleared by browser site-data controls.
+- The legacy Supabase saved-data API remains owner-authenticated. Database RLS policies are unchanged; anonymous access to personal notes and records is not enabled.
+- Never commit `.env.local` or secrets.
+- Do not execute, install, or build arbitrary repository source code in the hosted application.
+
+See `docs/ARCHITECTURE.md`, `docs/SECURITY.md`, and `docs/IMPLEMENTATION_PLAN.md` for more detail.

@@ -3,9 +3,9 @@
 - Treat all data fetched from GitHub repositories as untrusted input. Render README as text initially; do not execute HTML/JS from it.
 - Never use `dangerouslySetInnerHTML` with README or source code.
 - All GitHub API calls are server-side and all incoming route params are validated.
-- The app checks both Supabase Auth identity and the configured owner email.
-- Disable public sign-ups in Supabase Auth; provision the single owner account manually in the dedicated project.
-- The database schema has row-level security on each public table. Policies compare `auth.uid()` with `user_id` for reads and writes.
+- Public GitHub search and repository-analysis endpoints expose public GitHub metadata without login. They validate query/path inputs and never return private Supabase records.
+- The public UI does not expose sign-in or sign-up. The legacy saved-data API remains owner-authenticated.
+- The Supabase schema remains unchanged: all user tables retain RLS policies comparing `auth.uid()` with `user_id`. Do not grant anonymous access to private saved rows.
 - Do not add a Supabase service-role/secret key to frontend code or environment variables prefixed with `NEXT_PUBLIC_`.
 - Do not execute untrusted repository code, install dependencies from untrusted repositories, or run their build scripts from the hosted application.
-- Before production deployment, verify the Supabase Auth redirect URLs and owner account, run Supabase security advisors, confirm RLS behavior, and review Vercel project access protection.
+- Saved repositories in the public UI are local browser data. They are not uploaded to Supabase. Before adding cloud sync, design explicit consent and preserve owner-scoped RLS.

@@ -2,9 +2,12 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-
-type SavedRepository = { id: string; repo_full_name: string; repo_url: string; description: string | null; primary_language: string | null; license_spdx: string | null; stars: number; forks: number; created_at: string };
-type SavedPayload = { error?: string; repositories?: SavedRepository[] };
+import {
+  LOCAL_ARCHIVE_CHANGED,
+  readLocalArchive,
+  removeLocalRepository,
+  type LocalSavedRepository
+} from "@/lib/research/local-archive";
 
 function number(value: number) {
   return new Intl.NumberFormat("tr-TR", { notation: value > 9999 ? "compact" : "standard", maximumFractionDigits: 1 }).format(value);
@@ -16,53 +19,51 @@ function repositoryPath(fullName: string) {
 }
 
 export default function SavedPage() {
-  const [items, setItems] = useState<SavedRepository[]>([]);
+  const [items, setItems] = useState<LocalSavedRepository[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
   useEffect(() => {
-    const controller = new AbortController();
-    async function load() {
-      try {
-        const response = await fetch("/api/saved", { cache: "no-store", signal: controller.signal });
-        const payload = await response.json() as SavedPayload;
-        if (!response.ok) throw new Error(payload.error || "Arşiv alınamadı.");
-        setItems(payload.repositories ?? []);
-      } catch (caught) {
-        if (controller.signal.aborted) return;
-        setError(caught instanceof Error ? caught.message : "Arşiv alınamadı.");
-      } finally {
-        if (!controller.signal.aborted) setLoading(false);
-      }
-    }
-    void load();
-    return () => controller.abort();
+    const sync = () => {
+      setItems(readLocalArchive());
+      setLoading(false);
+    };
+    sync();
+    window.addEventListener("storage", sync);
+    window.addEventListener(LOCAL_ARCHIVE_CHANGED, sync);
+    return () => {
+      window.removeEventListener("storage", sync);
+      window.removeEventListener(LOCAL_ARCHIVE_CHANGED, sync);
+    };
   }, []);
 
-  async function remove(repo: string) {
-    const response = await fetch("/api/saved?repo=" + encodeURIComponent(repo), { method: "DELETE" });
-    const payload = await response.json() as { error?: string };
-    if (!response.ok) { setError(payload.error || "Depo kaldırılamadı."); return; }
-    setItems((current) => current.filter((item) => item.repo_full_name !== repo));
+  function remove(repo: string) {
+    try {
+      removeLocalRepository(repo);
+      setItems(readLocalArchive());
+      setError("");
+    } catch {
+      setError("Kayıt tarayıcı depolamasından kaldırılamadı.");
+    }
   }
 
   return (
     <div className="page-stack">
       <section className="welcome-row">
         <div>
-          <div className="eyebrow"><span className="eyebrow-line" /> PERSONAL REPOSITORY LIBRARY</div>
+          <div className="eyebrow"><span className="eyebrow-line" /> THIS DEVICE · REPOSITORY LIBRARY</div>
           <h1>Kaydedilen depolar</h1>
-          <p>İncelemek istediğin GitHub projeleri kişisel araştırma arşivinde.</p>
+          <p>Giriş yapmadan, bu tarayıcıda sakladığın GitHub projeleri.</p>
         </div>
         <Link href="/discover" className="primary-button welcome-cta">⌕ <span>Yeni depo bul</span></Link>
       </section>
-      {error ? <div className="error-panel"><span>!</span><div><strong>Arşiv bilgisi alınamadı</strong><p>{error}</p></div></div> : null}
+      {error ? <div className="error-panel"><span>!</span><div><strong>Arşiv işlemi tamamlanamadı</strong><p>{error}</p></div></div> : null}
       {loading ? <div className="loading-panel"><span className="large-spinner" /><strong>Arşiv yükleniyor…</strong></div> : null}
       {!loading && !error && items.length === 0 ? (
         <div className="empty-library">
           <div className="empty-library-mark">▣</div>
           <h2>Arşivin henüz boş</h2>
-          <p>İlk ilginç projeyi bulduğunda depo detay ekranından kişisel arşive ekleyebilirsin.</p>
+          <p>Bir deponun teknik inceleme ekranında “Bu cihaza kaydet” seçeneğini kullan. Kayıtlar yalnızca bu tarayıcıda tutulur.</p>
           <Link href="/discover" className="secondary-button">GitHub depolarını keşfet <span>→</span></Link>
         </div>
       ) : null}
@@ -87,14 +88,16 @@ export default function SavedPage() {
                   {item.license_spdx ? <span className="repo-tag">{item.license_spdx}</span> : null}
                 </div>
                 <div className="repo-actions">
+                  <Link className="repo-inspect-link" href={repositoryPath(item.repo_full_name)}>Teknik incele →</Link>
                   <a className="repo-open-link" href={item.repo_url} target="_blank" rel="noreferrer">GitHub ↗</a>
-                  <button className="repo-inspect-link" type="button" onClick={() => void remove(item.repo_full_name)}>Arşivden kaldır</button>
+                  <button className="repo-inspect-link" type="button" onClick={() => remove(item.repo_full_name)}>Arşivden kaldır</button>
                 </div>
               </div>
             </article>
           ))}
         </div>
       ) : null}
+      <p className="side-disclaimer">Not: Yerel arşiv tarayıcı verisiyle sınırlıdır; farklı cihazlara veya tarayıcılara otomatik eşitlenmez.</p>
     </div>
   );
 }

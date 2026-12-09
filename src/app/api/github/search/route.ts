@@ -1,5 +1,4 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getAuthorizedUser } from "@/lib/auth/guard";
 import { createGitHubClient } from "@/lib/github/octokit";
 import { toGitHubErrorMessage } from "@/lib/github/errors";
 import { repositorySearchSchema } from "@/lib/github/schemas";
@@ -7,11 +6,6 @@ import { repositorySearchSchema } from "@/lib/github/schemas";
 export const dynamic = "force-dynamic";
 
 export async function GET(request: NextRequest) {
-  const user = await getAuthorizedUser();
-  if (!user) {
-    return NextResponse.json({ error: "Oturum gerekli." }, { status: 401 });
-  }
-
   const params = request.nextUrl.searchParams;
   const parsed = repositorySearchSchema.safeParse({
     q: params.get("q"),
@@ -52,7 +46,7 @@ export async function GET(request: NextRequest) {
           resetAt: Number(result.headers["x-ratelimit-reset"] ?? 0)
         }
       },
-      { headers: { "Cache-Control": "private, no-store" } }
+      { headers: { "Cache-Control": "public, s-maxage=60, stale-while-revalidate=300" } }
     );
   } catch (error) {
     const status = typeof error === "object" && error && "status" in error

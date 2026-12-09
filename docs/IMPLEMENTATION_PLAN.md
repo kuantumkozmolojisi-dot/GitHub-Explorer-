@@ -4,7 +4,7 @@
 
 - [x] Define product boundary and modular architecture.
 - [x] Select Next.js, TypeScript, REST + GraphQL, Supabase and delayed AI integration.
-- [x] Add private owner-only authentication structure.
+- [x] Remove mandatory login from public research paths; retain legacy protected Supabase archive API.
 - [x] Add REST repository search endpoint with Zod validation.
 - [x] Add GraphQL repository summary query.
 - [x] Add initial Supabase RLS schema reference.
@@ -18,7 +18,7 @@
 - [ ] Search filters: language, topics, stars, forks, last push, license, archived/fork status.
 - [ ] Pagination, sorting, URL-synced search state and query history.
 - [ ] Rate-limit display, retry-after behavior and per-user caching.
-- [x] Save/remove repository API with Supabase persistence and owner-scoped RLS.
+- [x] Save/remove repositories in browser-local storage without an account.\n- [x] Keep legacy Supabase storage API and owner-scoped RLS isolated from the public UI.
 
 Acceptance: search results match GitHub's API response; every query is validated; API quota and errors are visible; search page works on mobile and desktop.
 

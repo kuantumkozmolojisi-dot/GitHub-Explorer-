@@ -34,8 +34,11 @@ type SearchResponse = {
 
 const quickSearches = [
   { label: "Next.js projeleri", query: "topic:nextjs stars:>100" },
+  { label: "AI ajanları", query: "topic:ai-agents stars:>100" },
   { label: "Yapay zekâ", query: "topic:artificial-intelligence stars:>250" },
-  { label: "Geliştirici araçları", query: "topic:developer-tools stars:>100" },
+  { label: "TypeScript araçları", query: "language:typescript stars:>500" },
+  { label: "Rust projeleri", query: "language:rust stars:>100 pushed:>2026-06-01" },
+  { label: "Veritabanları", query: "topic:database stars:>250" },
   { label: "Son dönemde güncellenen", query: "stars:>50 pushed:>2026-10-01" }
 ];
 

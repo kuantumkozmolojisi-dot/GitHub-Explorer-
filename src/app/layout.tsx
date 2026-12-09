@@ -5,9 +5,9 @@ import { PwaRegister } from "@/components/app/pwa-register";
 
 export const metadata: Metadata = {
   title: { default: "GitHub Explorer — Repository Research Workspace", template: "%s · GitHub Explorer" },
-  description: "GitHub depolarını keşfetmek ve teknik olarak araştırmak için kişisel çalışma alanı.",
+  description: "GitHub depolarını giriş yapmadan keşfetmek, teknik olarak incelemek ve bu cihazda arşivlemek için açık araştırma platformu.",
   applicationName: "GitHub Explorer",
-  robots: { index: false, follow: false },
+  robots: { index: true, follow: true },
   icons: {
     icon: [
       { url: "/icons/icon-192.png", sizes: "192x192", type: "image/png" },

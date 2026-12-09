@@ -2,70 +2,67 @@
 
 ## Product boundary
 
-GitHub Explorer is a private, single-owner GitHub repository research workspace. It searches public GitHub repositories, inspects repository metadata and selected source/configuration files, and keeps a private research archive. It does not execute arbitrary repository code.
+GitHub Explorer is a public GitHub repository research workspace. Search, repository details, and technical repository analysis do not require an account. It inspects public repository metadata and a bounded allowlist of source/configuration files. It never executes arbitrary repository code.
 
-## Chosen stack
+## Active stack
 
 - Next.js App Router 16.x and React 19.x
-- TypeScript
-- Tailwind CSS 4.x (with a small local design system)
-- GitHub REST API for repository search and primary resources
-- GitHub GraphQL API for selected aggregated repository statistics
-- Octokit as the GitHub transport/client layer
-- Supabase Auth + PostgreSQL for owner-only account/session and cloud-synced research data
+- TypeScript and Tailwind CSS 4.x
+- GitHub REST API and selected GraphQL queries through Octokit
 - Zod at API boundaries
-- Vercel for preview-first deployment
+- Bun package manager and the Vercel Bun Functions runtime
+- Browser local storage for the device-local saved-repository archive
+- Vercel for preview and production deployment
+
+Supabase Auth and PostgreSQL are retained for a legacy protected saved-data API, but the public interface does not use that API and does not require Supabase to search or analyze repositories.
 
 ## Runtime boundaries
 
 ```text
-Browser
-  └─ Next.js UI (server components + interactive client components)
-       └─ Route Handlers (authenticated, validated)
-            ├─ GitHub REST via Octokit
-            ├─ GitHub GraphQL via Octokit
-            └─ Supabase SSR client (cookie session + RLS)
-                 └─ Postgres: saved repositories, reports, history, per-user cache
+Browser (no login)
+  └─ Next.js public UI
+       ├─ Public, validated route handlers
+       │    ├─ GitHub REST via Octokit
+       │    └─ Selected GitHub GraphQL enrichment
+       └─ Browser local storage
+            └─ Saved repository metadata for this browser profile
+
+Legacy private API (not used by public UI)
+  └─ Supabase SSR + authenticated owner guard + PostgreSQL RLS
+       └─ Private saved records, notes, reports, and history
 ```
 
 - GitHub tokens stay in server-only environment variables.
-- Supabase publishable key is public by design; the Supabase secret/service-role key is never used in the browser or required by this app.
-- All user-owned database tables use `user_id` and RLS ownership policies.
-- The owner email allowlist is checked in server code using `GITHUB_EXPLORER_OWNER_EMAIL`; Supabase signup UI is not exposed.
-- Route Handlers return `private, no-store` responses for user-specific data.
+- The public routes expose public GitHub repository data, not user or Supabase records.
+- All user-owned Supabase tables retain `user_id` and RLS ownership policies.
+- The browser archive stores only repository metadata chosen by the user. It is not cloud-synced.
+- Public API responses use short shared edge-cache lifetimes; the service worker does not cache API responses.
 
 ## REST + GraphQL responsibilities
 
-REST is the discovery path: search repositories, read repository metadata, languages, README and other file content. GraphQL is used where a single query can efficiently aggregate counts and nested fields (watchers, issues, pull requests, language breakdown and latest commit). GraphQL is not called for every search result. It is called when the user opens an individual repository report.
+REST is the discovery path: search repositories, read repository metadata, languages, README, branch/tree metadata, and allowlisted configuration files. GraphQL is used only for selected aggregated statistics when a server-side GitHub token is configured. It is not called for every search result.
 
 ## Implemented modules
 
-- `lib/github`: Octokit transport, query validation, REST/GraphQL queries, static analyzer and safe error mapping.
-- `lib/auth`: owner-only guard.
-- `lib/supabase`: browser/server clients and environment configuration.
-- `components/discover`: search experience and repository result presentation.
-- `app/api/github`: authenticated API boundaries.
+- `lib/github`: Octokit transport, query validation, REST/GraphQL queries, static analyzer, and safe error mapping.
+- `lib/research/local-archive`: browser-local saved repository storage.
+- `lib/auth` and `lib/supabase`: retained for the legacy protected API, not required by public research.
+- `components/discover`: search, repository details, save control, and evidence-based report.
+- `app/api/github`: public, validated, read-only GitHub research routes.
 
-## Planned caching
+## Security boundaries
 
-Initial search responses use `no-store` while the integration is being verified. The schema includes a per-user `github_api_cache` table. A later implementation will add a repository/query cache with a short TTL and explicit cache-key versioning. No shared global cache will expose one user's private notes or reports to another account.
-
-## Security rules
-
-1. Never accept arbitrary GraphQL documents from the browser. GraphQL operations are authored and version-controlled on the server.
-2. Validate owner/repository path parameters and search query limits.
-3. Do not clone, install, build, or execute untrusted repository source code inside the web app.
+1. Never accept arbitrary GraphQL documents from the browser.
+2. Validate owner/repository path parameters and search query size.
+3. Do not clone, install, build, or execute untrusted repository source code in the web app.
 4. Do not expose `GITHUB_TOKEN`, Supabase secret keys, or service-role keys via `NEXT_PUBLIC_*` variables.
-5. All exposed Supabase tables must have RLS enabled and ownership policies.
-6. Keep the production deployment closed until authentication and owner allowlisting have been tested.
+5. Supabase personal-data tables keep RLS enabled and owner policies; do not grant anonymous access.
+6. Treat the static analyzer as evidence collection, not a comprehensive security certification.
 
 ## Deployment strategy
 
-- Main branch remains protected by review and CI checks.
-- Feature work is developed in branches and deployed to Vercel Preview.
-- Production deployment is a separate, explicit decision.
-
+Feature work is developed in branches and verified on Vercel Preview. Production is updated only after the public routes, local archive, runtime, and build have been checked.
 
 ## Static repository analysis
 
-The `/api/github/repositories/:owner/:repo/analysis` route reads the default-branch tree and fetches only an allowlist of known manifest/configuration files, with per-file size caps. It never requests `.env` files or executes untrusted repository content. Findings are evidence-backed signals, not a security certification or code-quality score.
+The `/api/github/repositories/:owner/:repo/analysis` route reads the default-branch tree and fetches only an allowlist of known manifest/configuration files. It limits file count and size, skips files above the limit, never fetches real secret files, and never executes untrusted code. Example environment files are reduced to variable names before any derived signal is generated. Findings remain evidence-backed and may be partial.
