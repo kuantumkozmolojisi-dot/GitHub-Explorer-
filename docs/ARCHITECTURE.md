@@ -2,7 +2,7 @@
 
 ## Product boundary
 
-GitHub Explorer is a private, single-owner GitHub repository research workspace. It searches public GitHub repositories, inspects repository metadata and selected source/configuration files, and keeps a private research archive. It does not execute arbitrary repository code.
+GitHub Explorer is a public GitHub repository research workspace. Search and repository analysis do not require an account. It searches public GitHub repositories, inspects repository metadata and selected source/configuration files, and keeps a private research archive. It does not execute arbitrary repository code.
 
 ## Chosen stack
 
@@ -12,7 +12,7 @@ GitHub Explorer is a private, single-owner GitHub repository research workspace.
 - GitHub REST API for repository search and primary resources
 - GitHub GraphQL API for selected aggregated repository statistics
 - Octokit as the GitHub transport/client layer
-- Supabase Auth + PostgreSQL for owner-only account/session and cloud-synced research data
+- Browser local storage for saved repositories; legacy Supabase Auth + PostgreSQL remains owner-only and optional
 - Zod at API boundaries
 - Vercel for preview-first deployment
 
@@ -31,7 +31,7 @@ Browser
 - GitHub tokens stay in server-only environment variables.
 - Supabase publishable key is public by design; the Supabase secret/service-role key is never used in the browser or required by this app.
 - All user-owned database tables use `user_id` and RLS ownership policies.
-- The owner email allowlist is checked in server code using `GITHUB_EXPLORER_OWNER_EMAIL`; Supabase signup UI is not exposed.
+- Public research routes do not rely on an authenticated user. Legacy saved-data routes remain owner-guarded and RLS-protected.
 - Route Handlers return `private, no-store` responses for user-specific data.
 
 ## REST + GraphQL responsibilities
@@ -41,7 +41,7 @@ REST is the discovery path: search repositories, read repository metadata, langu
 ## Implemented modules
 
 - `lib/github`: Octokit transport, query validation, REST/GraphQL queries, static analyzer and safe error mapping.
-- `lib/auth`: owner-only guard.
+- `lib/auth`: owner-only guard retained for legacy private routes.\n- `lib/research/local-archive`: device-local saved repository storage.
 - `lib/supabase`: browser/server clients and environment configuration.
 - `components/discover`: search experience and repository result presentation.
 - `app/api/github`: authenticated API boundaries.
