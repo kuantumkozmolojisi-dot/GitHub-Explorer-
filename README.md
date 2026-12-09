@@ -19,13 +19,15 @@ The app is installable as a PWA on supported browsers. It provides an app manife
 
 ## Local setup
 
-Requires Node.js 22+ and npm 10+.
+Requires Bun 1.4.5 (recommended) or Node.js 22+ with npm 10+.
 
 ```bash
-npm install
+bun install
 cp .env.example .env.local
-npm run dev
+bun run dev
 ```
+
+The project keeps its existing npm-compatible scripts. For local fallback, `npm install` and `npm run dev` remain available. Bun is pinned through the `packageManager` field; Vercel Preview builds use the Bun runtime through `vercel.json`.
 
 Configure these environment variables in `.env.local`:
 
@@ -50,13 +52,15 @@ The analyzer reads an allowlist of configuration files with file-size limits. It
 ## Commands
 
 ```bash
-npm run dev
-npm run typecheck
-npm run lint
-npm run check
-npm run build
-npm run start
+bun run dev
+bun run typecheck
+bun run lint
+bun run check
+bun run build
+bun run start
 ```
+
+The same scripts can still be invoked with npm for local compatibility.
 
 ## Security and deployment
 
