@@ -12,7 +12,7 @@ type CatalogStats = {
 
 export function ResearchMetrics() {
   const [stats, setStats] = useState<CatalogStats>({});
-  const [localCount, setLocalCount] = useState(0);
+  const [localCount, setLocalCount] = useState<number | null>(null);
 
   const load = useCallback(async () => {
     try {
@@ -27,13 +27,16 @@ export function ResearchMetrics() {
 
   useEffect(() => {
     const syncLocal = () => setLocalCount(readLocalArchive().length);
-    syncLocal();
-    void load();
+    const initial = window.setTimeout(() => {
+      syncLocal();
+      void load();
+    }, 0);
     const interval = window.setInterval(() => void load(), 20000);
     window.addEventListener("focus", load);
     window.addEventListener("storage", syncLocal);
     window.addEventListener(LOCAL_ARCHIVE_CHANGED, syncLocal);
     return () => {
+      window.clearTimeout(initial);
       window.clearInterval(interval);
       window.removeEventListener("focus", load);
       window.removeEventListener("storage", syncLocal);
@@ -48,7 +51,7 @@ export function ResearchMetrics() {
       <MetricCard label="Ortak katalog" value={format(stats.totalCount)} hint="Tüm kullanıcıların keşifleri" icon="▦" />
       <MetricCard label="Teknik profili kayıtlı" value={format(stats.technicalCount)} hint="Kaynak dosyaları incelendi" icon="⌘" />
       <MetricCard label="Türkçe README" value={format(stats.translatedReadmeCount)} hint="Çevrilip ortak kataloğa kaydedildi" icon="文" />
-      <MetricCard label="Bu cihazda kaydedilen" value={format(localCount)} hint="Yalnızca bu tarayıcı" icon="▣" />
+      <MetricCard label="Bu cihazda kaydedilen" value={localCount === null ? "…" : format(localCount)} hint="Yalnızca bu tarayıcı" icon="▣" />
     </section>
   );
 }
